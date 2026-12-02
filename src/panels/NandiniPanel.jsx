@@ -1,7 +1,11 @@
 import { Fragment, useState } from 'react';
 import { css } from '../css.js';
+import { PauseButton } from '../motion/kit.jsx';
+import { usePlayer } from '../motion/hooks.js';
+import PosSale from '../motion/PosSale.jsx';
 
 const SHOTS = {
+  sale: { label: 'A sale', caption: 'A sale, start to finish', note: 'Tap, total, save, print', live: true },
   billing: { en: '/img/pos-en-billing.png', kn: '/img/pos-kn-billing.png', label: 'Billing', caption: 'The counter', note: 'Where every bill starts' },
   dashboard: { en: '/img/pos-en-dashboard.png', label: 'Dashboard', caption: 'The owner view', note: 'How the day is going' },
   bills: { en: '/img/pos-en-bills.png', label: 'Bills', caption: 'Every bill', note: 'Nothing gets lost' },
@@ -17,7 +21,9 @@ export default function Nandini({ onGo }) {
     e.preventDefault();
     onGo(id);
   };
-  const [tab, setTab] = useState('billing');
+  const player = usePlayer();
+  // The moving sale first; with reduced motion, the real billing screenshot instead.
+  const [tab, setTab] = useState(() => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'billing' : 'sale'));
   const [lang, setLang] = useState('en');
   const s = SHOTS[tab];
   const useKn = lang === 'kn' && s.kn;
@@ -25,10 +31,15 @@ export default function Nandini({ onGo }) {
     label: SHOTS[k].label,
     pressed: String(tab === k),
     style: PILL + (tab === k ? 'background:var(--ink);color:var(--ground);border:1px solid var(--ink);font-weight:600' : 'background:transparent;color:var(--ink);border:1px solid var(--line)'),
-    pick: () => setTab(k),
+    pick: () => {
+      setTab(k);
+      if (SHOTS[k].live) setLang('en');
+    },
   }));
   const shot = useKn ? s.kn : s.en;
-  const alt = 'Nandini POS ' + s.label + ' screen' + (useKn ? ' in Kannada' : '');
+  const alt = s.live
+    ? 'Animation of a sale on the Nandini POS billing screen: items are tapped in, the total updates, the bill is saved and printed'
+    : 'Nandini POS ' + s.label + ' screen' + (useKn ? ' in Kannada' : '');
   const caption = s.caption;
   const note = lang === 'kn' && !s.kn ? 'Kannada view shown on Billing' : s.note;
   const enStyle = lang === 'en' ? SEG_ON : SEG_OFF;
@@ -69,9 +80,15 @@ export default function Nandini({ onGo }) {
         </div>
       </div>
       <figure style={{ flex: '1', minHeight: '0', margin: '0', background: 'var(--river-fill)', borderRadius: '28px', padding: '28px 28px 0', display: 'flex', flexDirection: 'column', gap: '16px', overflow: 'hidden', boxSizing: 'border-box' }}>
-        <figcaption style={{ display: 'flex', justifyContent: 'space-between', color: '#F4F3EF', fontSize: '15px', gap: '16px' }}><span style={{ fontWeight: '600' }}>{caption}</span><span style={{ color: '#B9D3D1' }}>{note}</span></figcaption>
+        <figcaption style={{ display: 'flex', justifyContent: 'space-between', color: '#F4F3EF', fontSize: '15px', gap: '16px' }}><span style={{ fontWeight: '600' }}>{caption}</span><span className="nandini-note" style={{ color: '#B9D3D1' }}>{note}{s.live && <PauseButton player={player} label="sale" inline />}</span></figcaption>
         <div style={{ flex: '1', minHeight: '0', overflow: 'hidden', borderRadius: '14px 14px 0 0', background: 'var(--card)' }}>
-          <img src={shot} alt={alt} width="1920" height="1080" loading="lazy" decoding="async" style={{ width: '100%', height: 'auto', display: 'block' }} />
+          {s.live ? (
+            <div ref={player.ref} role="img" aria-label={alt}>
+              <PosSale player={player} />
+            </div>
+          ) : (
+            <img src={shot} alt={alt} width="1920" height="1080" loading="lazy" decoding="async" style={{ width: '100%', height: 'auto', display: 'block' }} />
+          )}
         </div>
       </figure>
       <p style={{ margin: '0', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '12px', color: 'var(--muted)' }}>Planned by me · built with Claude</p>

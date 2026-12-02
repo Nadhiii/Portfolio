@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { trackEvent } from '../utils/analytics.js';
+import { PauseButton } from '../motion/kit.jsx';
+import { usePlayer, useTimeline } from '../motion/hooks.js';
 
 // Team tools: the Apps Script work. Two tabs: the dispatch center and the morning follow-ups. All names and data are samples.
 
@@ -39,7 +41,7 @@ const MISSED = [
   ['C-10371', '09-10', 'Agent E', 'Awaiting reply'],
 ];
 
-function SheetTable({ title, tint, rows }) {
+function SheetTable({ title, tint, rows, shown = rows.length, ticks = true }) {
   const cell = { padding: '7px 8px', borderRight: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}`, whiteSpace: 'nowrap' };
   return (
     <table style={{ borderCollapse: 'collapse', fontFamily: F.sheet, fontSize: 12, textAlign: 'center', border: `1px solid ${C.line}`, background: C.card, flex: '1 1 0', minWidth: 0 }}>
@@ -54,13 +56,13 @@ function SheetTable({ title, tint, rows }) {
         </tr>
       </thead>
       <tbody>
-        {rows.map((r, i) => (
-          <tr key={r[0]}>
+        {rows.slice(0, shown).map((r, i) => (
+          <tr key={r[0]} className="sh-row">
             {r.map((v, k) => (
               <td key={k} style={cell}>{v}</td>
             ))}
             <td style={cell}>
-              <span aria-label={i === 0 ? 'Done' : 'Not done'} style={{ display: 'inline-block', width: 13, height: 13, borderRadius: 2, border: `1.5px solid ${i === 0 ? C.river : '#8C8A84'}`, background: i === 0 ? C.riverFill : 'transparent', verticalAlign: 'middle' }} />
+              <span className={`sh-tick${ticks ? '' : ' is-wait'}`} aria-label={i === 0 ? 'Done' : 'Not done'} style={{ display: 'inline-block', width: 13, height: 13, borderRadius: 2, border: `1.5px solid ${i === 0 ? C.river : '#8C8A84'}`, background: i === 0 ? C.riverFill : 'transparent', verticalAlign: 'middle' }} />
             </td>
           </tr>
         ))}
@@ -69,22 +71,37 @@ function SheetTable({ title, tint, rows }) {
   );
 }
 
-function AfterView() {
+// The script's run, step by step (ms each): night, running, new tab, four of today's rows,
+// two missed rows, tick boxes and yesterday hidden, done, then a short pause before it loops.
+const RUN = [1200, 1000, 700, 380, 380, 380, 380, 450, 450, 900, 3200, 500];
+const RUN_DONE = 10;
+
+function AfterView({ player }) {
+  const s = useTimeline(RUN, player, RUN_DONE);
+  const fresh = s >= 2 && s <= RUN_DONE; // today's tab exists
+  const today = s <= RUN_DONE ? Math.max(0, Math.min(TODAY.length, s - 2)) : 0;
+  const missed = s <= RUN_DONE ? Math.max(0, Math.min(MISSED.length, s - 6)) : 0;
+  const tidy = s >= 9 && s <= RUN_DONE; // ticks in, yesterday hidden
+  const status = s === 0 || s > RUN_DONE
+    ? <span>· runs at 7:00 AM, before anyone logs in</span>
+    : s < 9
+      ? <span className="sh-run"><i aria-hidden="true" />running: reading the shared sheet</span>
+      : <span className="sh-done">✓ built at 7:00 AM, before anyone logs in</span>;
   return (
     // A picture of a Google Sheet: it stays light in dark mode, like a screenshot would.
     <div className="light-island" style={{ display: 'flex', flexDirection: 'column', height: '100%', color: C.ink }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#F8F9FA', borderBottom: `1px solid ${C.line}`, fontFamily: F.sheet, fontSize: 12, color: C.muted }}>
         <span style={{ width: 18, height: 18, borderRadius: 3, background: '#1E8E3E', display: 'inline-block' }} aria-hidden="true" />
         <span style={{ color: C.ink, fontWeight: 600 }}>Team follow-ups</span>
-        <span>· built at 7:00 AM, before anyone logs in</span>
+        <span aria-live="off">{status}</span>
       </div>
-      <div style={{ flex: 1, minHeight: 0, padding: 16, display: 'flex', gap: 14, alignItems: 'flex-start', background: C.card, overflow: 'hidden' }}>
-        <SheetTable title="Today’s Follow-up" tint="#E6F4EA" rows={TODAY} />
-        <SheetTable title="Follow-up Misses" tint="#FCE8E6" rows={MISSED} />
+      <div className={`sh-tables${fresh ? '' : ' is-wait'}`} style={{ flex: 1, minHeight: 0, padding: 16, display: 'flex', gap: 14, alignItems: 'flex-start', background: C.card, overflow: 'hidden' }}>
+        <SheetTable title="Today’s Follow-up" tint="#E6F4EA" rows={TODAY} shown={today} ticks={tidy} />
+        <SheetTable title="Follow-up Misses" tint="#FCE8E6" rows={MISSED} shown={missed} ticks={tidy} />
       </div>
       <div style={{ display: 'flex', gap: 2, padding: '0 10px', background: '#F1F3F4', borderTop: `1px solid ${C.line}`, fontFamily: F.sheet, fontSize: 12 }}>
-        <span style={{ padding: '8px 14px', color: '#9AA0A6', textDecoration: 'line-through' }}>10-10-2026 · hidden</span>
-        <span style={{ padding: '8px 14px', background: C.card, color: '#1E8E3E', fontWeight: 600, borderBottom: '2px solid #1E8E3E' }}>13-10-2026</span>
+        <span style={{ padding: '8px 14px', color: tidy ? '#9AA0A6' : C.ink, textDecoration: tidy ? 'line-through' : 'none', background: fresh ? 'transparent' : C.card, fontWeight: fresh ? 400 : 600, transition: 'color 0.4s' }}>{tidy ? '10-10-2026 · hidden' : '10-10-2026'}</span>
+        <span className={`sh-tab${fresh ? '' : ' is-wait'}`} style={{ maxWidth: 200, padding: '8px 14px', background: C.card, color: '#1E8E3E', fontWeight: 600, borderBottom: '2px solid #1E8E3E' }}>13-10-2026</span>
       </div>
     </div>
   );
@@ -144,6 +161,7 @@ const segStyle = (on) => ({
 
 function FollowupsCase() {
   const [view, setView] = useState('after');
+  const player = usePlayer();
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: '470px minmax(0, 1fr)', gap: 28 }}>
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
@@ -189,8 +207,9 @@ function FollowupsCase() {
             <span style={{ fontWeight: 600 }}>{view === 'after' ? 'What a lead opens at 9 AM' : 'What a lead used to do at 9 AM'}</span>
             <span style={{ color: C.riverSoft }}>{view === 'after' ? 'Green: today. Red: missed.' : 'Six steps, every single day'}</span>
           </figcaption>
-          <div style={{ flex: 1, minHeight: 0, borderRadius: '14px 14px 0 0', overflow: 'hidden', background: C.card }}>
-            {view === 'after' ? <AfterView /> : <BeforeView />}
+          <div ref={view === 'after' ? player.ref : undefined} style={{ flex: 1, minHeight: 0, borderRadius: '14px 14px 0 0', overflow: 'hidden', background: C.card, position: 'relative' }}>
+            {view === 'after' ? <AfterView player={player} /> : <BeforeView />}
+            {view === 'after' && <PauseButton player={player} label="follow-up sheet" />}
           </div>
         </figure>
         <p style={{ margin: 0, fontFamily: F.mono, fontSize: 12, color: C.muted }}>Google Apps Script · Sheets · time-driven trigger</p>
@@ -230,9 +249,18 @@ const PICKS = {
   },
 };
 
-function DispatchConsole() {
-  const [task, setTask] = useState('GTG Audit');
-  const [picked, setPicked] = useState('');
+// The console demos itself until someone touches it: each task type, then its top suggestion.
+const TASKS = Object.keys(PICKS);
+const DEMO = TASKS.flatMap(() => [1500, 2600]);
+
+function DispatchConsole({ player, manual, setManual }) {
+  const autoplay = !manual && !player.reduced;
+  const step = useTimeline(DEMO, { ...player, playing: player.playing && autoplay }, 0);
+  const autoTask = TASKS[Math.floor(step / 2)];
+  const task = manual ? manual.task : autoplay ? autoTask : TASKS[0];
+  const picked = manual ? manual.picked : autoplay && step % 2 === 1 ? PICKS[autoTask].picks[0].name : '';
+  const setTask = (t) => setManual({ task: t, picked: '' });
+  const setPicked = (name) => setManual({ task, picked: name });
   const data = PICKS[task];
   // The v4 console look: paper sheet, ink lines, hard shadow, highlighter yellow.
   const v = { ground: '#E6E8E3', sheet: '#FFFFFF', paper: '#F1F2EE', ink: '#16181D', ink2: '#4A4F57', ink3: '#7C817B', rule: '#C9CDC6', hi: '#FFD84D', red: '#C8321E', green: '#1E7A4C', greenT: '#DDF0E5' };
@@ -270,7 +298,7 @@ function DispatchConsole() {
                 key={t}
                 type="button"
                 aria-pressed={task === t}
-                onClick={() => { setTask(t); setPicked(''); }}
+                onClick={() => setTask(t)}
                 style={{ minHeight: 38, textAlign: 'left', padding: '0 10px', borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13,
                   background: task === t ? v.hi : 'transparent', color: v.ink, fontWeight: task === t ? 600 : 400,
                   border: `1.5px solid ${task === t ? v.ink : v.rule}` }}
@@ -334,6 +362,8 @@ function DispatchConsole() {
 }
 
 function DispatchCase() {
+  const player = usePlayer();
+  const [manual, setManual] = useState(null); // { task, picked } once a visitor takes over
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: '470px minmax(0, 1fr)', gap: 28 }}>
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
@@ -366,12 +396,13 @@ function DispatchCase() {
 
       <section aria-label="Dispatch console illustration" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 }}>
-          <span style={{ fontSize: 15, fontWeight: 600 }}>Try it: pick a task type, then a suggestion.</span>
+          <span style={{ fontSize: 15, fontWeight: 600 }}>{manual || player.reduced ? 'Try it: pick a task type, then a suggestion.' : 'It’s picking on its own. Tap a task type to try it yourself.'}</span>
           <span style={{ fontFamily: F.mono, fontSize: 11, color: C.muted }}>ILLUSTRATION · SAMPLE AGENTS</span>
         </div>
         <figure style={{ flex: 1, minHeight: 0, margin: 0, background: C.riverFill, borderRadius: 28, padding: '24px 24px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ flex: 1, minHeight: 0, borderRadius: '14px 14px 0 0', overflow: 'hidden' }}>
-            <DispatchConsole />
+          <div ref={player.ref} style={{ flex: 1, minHeight: 0, borderRadius: '14px 14px 0 0', overflow: 'hidden', position: 'relative' }}>
+            <DispatchConsole player={player} manual={manual} setManual={setManual} />
+            {!manual && <PauseButton player={player} label="dispatch demo" />}
           </div>
         </figure>
         <p style={{ margin: 0, fontFamily: F.mono, fontSize: 12, color: C.muted }}>Apps Script web app · Sheets as the database · MailApp · LockService · CacheService</p>
