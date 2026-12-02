@@ -15,6 +15,13 @@
   --night: #0a0a0a;
   --cream: #f5f0e8;
   --orange: #e8732a; /* orange on dark grounds */
+  --accent-fill: #b4430f; /* orange behind white text (buttons) */
+  --river-fill: #0e5a5e; /* teal behind white text (cards, pills) */
+  --feature: #111111; /* the one dark card on a light page */
+  --px-hair: #1a1a1a; /* pixel art in the bench scene */
+  --px-dark: #33322f;
+  --px-desk: #33322f;
+  color-scheme: light;
 
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Instrument Sans', system-ui, sans-serif;
@@ -38,6 +45,60 @@
   --bar: 72px;
   --pad: 32px;
   --ease: cubic-bezier(0.25, 0.25, 0, 1);
+}
+
+/* Dark mode: the intro's night palette, with the same warm orange. The theme is set on <html>
+   by the script in index.html (saved choice, else the system setting) before the first paint. */
+:root[data-theme='dark'] {
+  --ground: #121110;
+  --card: #1b1a18;
+  --sand: #2a2825;
+  --ink: #f5f0e8;
+  --body: #d9d4ca;
+  --muted: #a8a49b;
+  --line: #34322e;
+  --line-strong: #6e6b64;
+  --accent: #e8732a;
+  --river: #6fb3ae;
+  --river-soft: #1e4f51;
+  --river-line: #3f7c7f;
+  --feature: #2b2825;
+  --px-hair: #4a4540;
+  --px-dark: #5a5650;
+  --px-desk: #7a766e;
+  color-scheme: dark;
+}
+/* Things that are pictures of light screens (a Google Sheet) stay light in dark mode. */
+.light-island {
+  --ground: #f4f3ef;
+  --card: #ffffff;
+  --sand: #e4e2db;
+  --ink: #111111;
+  --body: #33322f;
+  --muted: #5c5b57;
+  --line: #cfcdc6;
+  --line-strong: #8c8a84;
+  --accent: #b4430f;
+  --river: #0e5a5e;
+  color-scheme: light;
+}
+
+/* The theme switch: the new theme spreads out in a circle from the toggle (View Transitions). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.7s var(--ease);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--tx, 100%) var(--ty, 0));
+  }
+  to {
+    clip-path: circle(var(--tr, 150vmax) at var(--tx, 100%) var(--ty, 0));
+  }
 }
 
 *,
@@ -132,7 +193,7 @@ a:hover {
   transform: scale(0.97);
 }
 .btn--primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 .btn--primary:hover {
@@ -209,8 +270,36 @@ a:hover {
   color: var(--ground);
   background: var(--accent);
 }
+.topbar__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar__nav {
+  order: 0;
+}
+.topbar__theme {
+  order: 1;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), transform 0.3s var(--ease);
+}
+.topbar__theme:hover {
+  border-color: var(--ink);
+  transform: rotate(-15deg);
+}
 .topbar__menu {
   display: none;
+  order: 2;
 }
 
 /* ---------- River bar ---------- */
@@ -354,9 +443,6 @@ a:hover {
   max-height: 100%;
   shape-rendering: crispEdges;
 }
-.bench__claude {
-  image-rendering: pixelated;
-}
 .bench__bubble {
   position: absolute;
   top: 4%;
@@ -389,7 +475,7 @@ a:hover {
 .bench__bubble--claude {
   right: 4%;
   top: 10%;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   border: 2px solid #d97757;
   border-bottom-right-radius: 4px;
@@ -397,7 +483,7 @@ a:hover {
 .bench__bubble--claude::after {
   right: 48px;
   bottom: -9px;
-  background: #fff;
+  background: var(--card);
   border-right: 2px solid #d97757;
   border-bottom: 2px solid #d97757;
 }
@@ -457,7 +543,7 @@ a:hover {
   inset: 0;
   z-index: 100;
   /* Colour theme for the curtain: "paper" in light mode, "night" in dark mode
-     (see the prefers-color-scheme block below). */
+     (see the data-theme='dark' block below). */
   --i-bg: var(--ground);
   --i-text: var(--ink);
   --i-kn: var(--accent);
@@ -481,21 +567,19 @@ a:hover {
 .intro--lifting {
   transform: translateY(-100%);
 }
-@media (prefers-color-scheme: dark) {
-  .intro {
-    --i-bg: var(--night);
-    --i-text: var(--cream);
-    --i-kn: var(--orange);
-    --i-soft: #a8a49b;
-    --i-line: #3a3936;
-    --i-accent: var(--orange);
-    --i-shine: #ffffff;
-    --i-dots: var(--cream);
-    --i-wave1: var(--river);
-    --i-wave2: #0a3f42;
-    --i-wave3: #072c2e;
-    --i-btn: rgba(10, 10, 10, 0.6);
-  }
+:root[data-theme='dark'] .intro {
+  --i-bg: var(--night);
+  --i-text: var(--cream);
+  --i-kn: var(--orange);
+  --i-soft: #a8a49b;
+  --i-line: #3a3936;
+  --i-accent: var(--orange);
+  --i-shine: #ffffff;
+  --i-dots: var(--cream);
+  --i-wave1: var(--river-fill);
+  --i-wave2: #0a3f42;
+  --i-wave3: #072c2e;
+  --i-btn: rgba(10, 10, 10, 0.6);
 }
 .intro__dots {
   position: absolute;
@@ -888,7 +972,7 @@ a:hover {
   overflow: hidden;
 }
 .booking::backdrop {
-  background: rgba(17, 17, 17, 0.55);
+  background: rgba(10, 10, 10, 0.6);
 }
 .booking__panel {
   display: flex;

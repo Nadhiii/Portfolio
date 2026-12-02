@@ -10,14 +10,36 @@ const LINES = [
 ];
 const LINE_MS = 2600;
 
+// Colours that change with the theme: dark pixels would vanish on the dark card.
+const HAIR = 'var(--px-hair)';
+const SHOE = 'var(--px-hair)';
+const PANTS = 'var(--px-dark)';
+
+// The Claude Code character, drawn in pixels (10px grid) so it can never fail to load.
+// [x, y, width, height]; the eyes are cut out of the body and blink.
+const CLAUDE = '#D97757';
+const CLAUDE_BODY = [
+  [350, 188, 120, 40],
+  [330, 228, 160, 20],
+  [350, 248, 120, 20],
+  [360, 268, 10, 20],
+  [380, 268, 10, 20],
+  [430, 268, 10, 20],
+  [450, 268, 10, 20],
+];
+const CLAUDE_EYES = [
+  [370, 208, 10, 20],
+  [440, 208, 10, 20],
+];
+
 // Pixel-art Nadhi: [x, y, width, colour, blinks?] on an 8px grid.
 const NADHI = [
-  [144, 160, 48, '#1A1A1A'],
-  [136, 168, 64, '#1A1A1A'],
-  [136, 176, 64, '#1A1A1A'],
-  [136, 184, 8, '#1A1A1A'],
+  [144, 160, 48, HAIR],
+  [136, 168, 64, HAIR],
+  [136, 176, 64, HAIR],
+  [136, 184, 8, HAIR],
   [144, 184, 48, '#8D5A3B'],
-  [192, 184, 8, '#1A1A1A'],
+  [192, 184, 8, HAIR],
   [144, 192, 8, '#8D5A3B'],
   [152, 192, 8, '#111111', true],
   [160, 192, 16, '#8D5A3B'],
@@ -36,20 +58,20 @@ const NADHI = [
   [128, 264, 8, '#8D5A3B'],
   [136, 264, 64, '#0E5A5E'],
   [200, 264, 8, '#8D5A3B'],
-  [144, 272, 48, '#33322F'],
-  [144, 280, 48, '#33322F'],
-  [144, 288, 16, '#33322F'],
-  [176, 288, 16, '#33322F'],
-  [144, 296, 16, '#33322F'],
-  [176, 296, 16, '#33322F'],
-  [144, 304, 16, '#33322F'],
-  [176, 304, 16, '#33322F'],
-  [144, 312, 16, '#33322F'],
-  [176, 312, 16, '#33322F'],
-  [144, 320, 16, '#33322F'],
-  [176, 320, 16, '#33322F'],
-  [136, 328, 24, '#111111'],
-  [176, 328, 24, '#111111'],];
+  [144, 272, 48, PANTS],
+  [144, 280, 48, PANTS],
+  [144, 288, 16, PANTS],
+  [176, 288, 16, PANTS],
+  [144, 296, 16, PANTS],
+  [176, 296, 16, PANTS],
+  [144, 304, 16, PANTS],
+  [176, 304, 16, PANTS],
+  [144, 312, 16, PANTS],
+  [176, 312, 16, PANTS],
+  [144, 320, 16, PANTS],
+  [176, 320, 16, PANTS],
+  [136, 328, 24, SHOE],
+  [176, 328, 24, SHOE],];
 
 function CoffeeGlass({ x, sipping }) {
   return (
@@ -83,20 +105,25 @@ export default function BenchScene() {
         role="img"
         aria-label="Pixel art of Nadhi and the Claude Code character sitting on a bench with two cold coffees"
       >
-        <rect x="24" y="344" width="512" height="4" fill="#CFCDC6" />
-        <rect x="112" y="300" width="12" height="44" fill="#33322F" />
-        <rect x="436" y="300" width="12" height="44" fill="#33322F" />
+        <rect x="24" y="344" width="512" height="4" style={{ fill: 'var(--line)' }} />
+        <rect x="112" y="300" width="12" height="44" style={{ fill: 'var(--px-desk)' }} />
+        <rect x="436" y="300" width="12" height="44" style={{ fill: 'var(--px-desk)' }} />
         <g>
           {NADHI.map(([x, y, w, fill, blink], k) => (
-            <rect key={k} x={x} y={y} width={w} height="8" fill={fill} className={blink ? 'px-blink' : undefined} />
+            <rect key={k} x={x} y={y} width={w} height="8" style={{ fill }} className={blink ? 'px-blink' : undefined} />
           ))}
         </g>
         {/* Seat drawn after Nadhi so it sits in front of his lap. */}
-        <rect x="96" y="288" width="368" height="12" fill="#33322F" />
+        <rect x="96" y="288" width="368" height="12" style={{ fill: 'var(--px-desk)' }} />
         <CoffeeGlass x={214} sipping />
         <CoffeeGlass x={294} />
         <g className="px-bob">
-          <image href="/img/claude-code.png" x="330" y="188" width="160" height="100" className="bench__claude" />
+          {CLAUDE_BODY.map(([x, y, w, h], k) => (
+            <rect key={k} x={x} y={y} width={w} height={h} fill={CLAUDE} />
+          ))}
+          {CLAUDE_EYES.map(([x, y, w, h], k) => (
+            <rect key={k} x={x} y={y} width={w} height={h} style={{ fill: 'var(--card)' }} className="px-blink" />
+          ))}
         </g>
       </svg>
 

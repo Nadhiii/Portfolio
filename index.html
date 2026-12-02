@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Theme before first paint: the saved choice, else the system setting. See src/theme.js. -->
+    <script>
+      (function () {
+        var t;
+        try {
+          t = localStorage.getItem('theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <!-- Google Tag Manager -->
     <script>
       (function (w, d, s, l, i) {
@@ -20,7 +31,8 @@
     <title>Mahanadhi Parisara · MarTech &amp; Analytics Specialist</title>
     <meta name="description" content="Mahanadhi Parisara builds measurement for enterprise Google Ads clients, and the software his own life runs on." />
     <link rel="canonical" href="https://mahanadhi.space/" />
-    <meta name="theme-color" content="#F4F3EF" />
+    <meta name="theme-color" content="#F4F3EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 

@@ -19,25 +19,25 @@ export default function Nexus({ onGo }) {
 <div style={{ flex: '1', minHeight: '0', boxSizing: 'border-box', padding: '22px 32px 18px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '32px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <a href="#work" onClick={go('work')} style={{ fontSize: '14px', color: '#5C5B57' }}>← All work</a>
+        <a href="#work" onClick={go('work')} style={{ fontSize: '14px', color: 'var(--muted)' }}>← All work</a>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '20px' }}>
           <h1 style={{ margin: '0', fontFamily: '\'Bricolage Grotesque\', sans-serif', fontWeight: '700', fontSize: '64px', lineHeight: '0.9', letterSpacing: '-0.05em' }}>Nexus</h1>
-          <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '12px', letterSpacing: '0.08em', color: '#0E5A5E' }}>04 · PERSONAL FINANCE · 3 ATTEMPTS</span>
+          <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '12px', letterSpacing: '0.08em', color: 'var(--river)' }}>04 · PERSONAL FINANCE · 3 ATTEMPTS</span>
         </div>
       </div>
-      <p style={{ margin: '0', maxWidth: '520px', fontSize: '16px', lineHeight: '1.5', color: '#33322F' }}>Three tries at one question: where did my money actually go? Each version taught me what the next one had to get right.</p>
+      <p style={{ margin: '0', maxWidth: '520px', fontSize: '16px', lineHeight: '1.5', color: 'var(--body)' }}>Three tries at one question: where did my money actually go? Each version taught me what the next one had to get right.</p>
     </div>
 
     <ol style={{ flex: '1', minHeight: '0', listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: '210px minmax(0, 1fr) minmax(0, 1.25fr)', gap: '14px' }}>
 
-      <li style={{ border: '1.5px dashed #8C8A84', borderRadius: '24px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '12px', boxSizing: 'border-box' }}>
-        <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px', letterSpacing: '0.06em', color: '#5C5B57' }}>V1 · RETIRED</span>
-        <h2 style={{ margin: '0', fontFamily: '\'Bricolage Grotesque\', sans-serif', fontWeight: '700', fontSize: '34px', letterSpacing: '-0.03em', color: '#5C5B57' }}>Pluto</h2>
-        <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.5', color: '#33322F' }}>The first one. Income, expenses, debts and investments in one place, budgets and payoff plans, sync across devices, and a dark mode for 2 AM budgeting.</p>
-        <p style={{ margin: 'auto 0 0', paddingTop: '12px', borderTop: '1px solid #CFCDC6', fontSize: '14px', lineHeight: '1.45', color: '#33322F' }}><strong style={{ fontWeight: '600', color: '#111111' }}>Lesson:</strong> typing in every transaction by hand is the fastest way to stop using a finance app.</p>
+      <li style={{ border: '1.5px dashed var(--line-strong)', borderRadius: '24px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '12px', boxSizing: 'border-box' }}>
+        <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px', letterSpacing: '0.06em', color: 'var(--muted)' }}>V1 · RETIRED</span>
+        <h2 style={{ margin: '0', fontFamily: '\'Bricolage Grotesque\', sans-serif', fontWeight: '700', fontSize: '34px', letterSpacing: '-0.03em', color: 'var(--muted)' }}>Pluto</h2>
+        <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.5', color: 'var(--body)' }}>The first one. Income, expenses, debts and investments in one place, budgets and payoff plans, sync across devices, and a dark mode for 2 AM budgeting.</p>
+        <p style={{ margin: 'auto 0 0', paddingTop: '12px', borderTop: '1px solid var(--line)', fontSize: '14px', lineHeight: '1.45', color: 'var(--body)' }}><strong style={{ fontWeight: '600', color: 'var(--ink)' }}>Lesson:</strong> typing in every transaction by hand is the fastest way to stop using a finance app.</p>
       </li>
 
-      <li style={{ background: '#FFFFFF', border: '1px solid #CFCDC6', borderRadius: '24px', padding: '22px', display: 'grid', gridTemplateColumns: '150px minmax(0, 1fr)', gap: '18px', boxSizing: 'border-box', minHeight: '0', overflow: 'hidden' }}>
+      <li style={{ background: 'var(--card)', border: '1px solid var(--line)', borderRadius: '24px', padding: '22px', display: 'grid', gridTemplateColumns: '150px minmax(0, 1fr)', gap: '18px', boxSizing: 'border-box', minHeight: '0', overflow: 'hidden' }}>
         <div style={{ minHeight: '0', overflow: 'hidden', borderRadius: '22px', background: '#0B0D14' }}>
           <picture>
             <source srcSet="/img/nexus-flutter-home.webp" type="image/webp" />
@@ -45,18 +45,18 @@ export default function Nexus({ onGo }) {
           </picture>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: '0' }}>
-          <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px', letterSpacing: '0.06em', color: '#0E5A5E' }}>V2 · FLUTTER · RETIRED OCT 2026</span>
+          <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px', letterSpacing: '0.06em', color: 'var(--river)' }}>V2 · FLUTTER · RETIRED OCT 2026</span>
           <h2 style={{ margin: '0', fontFamily: '\'Bricolage Grotesque\', sans-serif', fontWeight: '700', fontSize: '34px', letterSpacing: '-0.03em' }}>Nexus</h2>
-          <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.5', color: '#33322F' }}>Went wide. Accounts, budgets, EMIs, investments, subscriptions, goals, a garage for the bike with fuel and mileage, and NBox: transactions picked up from SMS and Gmail, swiped right to keep. In October one JSON export carried all of it into v3.</p>
+          <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.5', color: 'var(--body)' }}>Went wide. Accounts, budgets, EMIs, investments, subscriptions, goals, a garage for the bike with fuel and mileage, and NBox: transactions picked up from SMS and Gmail, swiped right to keep. In October one JSON export carried all of it into v3.</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            <span style={{ padding: '4px 10px', border: '1px solid #CFCDC6', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>Flutter</span>
-            <span style={{ padding: '4px 10px', border: '1px solid #CFCDC6', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>Firebase</span>
-            <span style={{ padding: '4px 10px', border: '1px solid #CFCDC6', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>Provider</span>
-            <span style={{ padding: '4px 10px', border: '1px solid #CFCDC6', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>go_router</span>
+            <span style={{ padding: '4px 10px', border: '1px solid var(--line)', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>Flutter</span>
+            <span style={{ padding: '4px 10px', border: '1px solid var(--line)', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>Firebase</span>
+            <span style={{ padding: '4px 10px', border: '1px solid var(--line)', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>Provider</span>
+            <span style={{ padding: '4px 10px', border: '1px solid var(--line)', borderRadius: '999px', fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px' }}>go_router</span>
           </div>
-          <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '12px', borderTop: '1px solid #CFCDC6' }}>
-            <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px', letterSpacing: '0.06em', color: '#B4430F' }}>WHERE IT CRACKED</span>
-            <ul style={{ margin: '0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px', lineHeight: '1.4', color: '#33322F' }}>
+          <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '12px', borderTop: '1px solid var(--line)' }}>
+            <span style={{ fontFamily: '\'JetBrains Mono\', monospace', fontSize: '11px', letterSpacing: '0.06em', color: 'var(--accent)' }}>WHERE IT CRACKED</span>
+            <ul style={{ margin: '0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px', lineHeight: '1.4', color: 'var(--body)' }}>
               <li>Loans, cards and splits each kept their own copy of the money.</li>
               <li>Parsing pulled out fields, not meaning. Every transaction still needed me.</li>
               <li>Categories never felt like mine.</li>
