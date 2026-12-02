@@ -1,6 +1,10 @@
 import { useState } from 'react';
+import { PauseButton } from '../motion/kit.jsx';
+import { usePlayer } from '../motion/hooks.js';
+import NexusLive from '../motion/NexusLive.jsx';
 
 const V3_SHOTS = [
+  ['live', 'Live', 'Animation of the Nexus v3 home screen: today\'s safe-to-spend number fills in, then a payment caught from a bank SMS lands and the number updates on its own, sample data'],
   ['home', 'Home', 'Nexus v3 home screen: safe to spend today and the month so far, sample data'],
   ['plan', 'Plan', 'Nexus v3 plan screen: payoff plan, garage, budgets, goals and people, sample data'],
   ['itch', 'Itch', 'Itch, the wants companion: a want waiting out its cool-off, sample data'],
@@ -9,7 +13,9 @@ const V3_SHOTS = [
 
 
 export default function Nexus({ onGo }) {
-  const [shot, setShot] = useState('home');
+  const player = usePlayer();
+  // The moving home screen first; with reduced motion, the real screenshot instead.
+  const [shot, setShot] = useState(() => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'home' : 'live'));
   const current = V3_SHOTS.find((x) => x[0] === shot);
   const go = (id) => (e) => {
     e.preventDefault();
@@ -86,11 +92,18 @@ export default function Nexus({ onGo }) {
               <button key={id} type="button" aria-pressed={shot === id} onClick={() => setShot(id)} style={{ minHeight: '32px', padding: '0 10px', borderRadius: '999px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '12px', border: `1px solid ${shot === id ? '#C8EB6A' : '#3A3A3A'}`, background: shot === id ? '#C8EB6A' : 'transparent', color: shot === id ? '#0A0A0A' : '#DAD6CE', fontWeight: shot === id ? '600' : '400' }}>{label}</button>
             ))}
           </div>
-          <div style={{ flex: '1', minHeight: '0', borderRadius: '16px', overflow: 'hidden', border: '1px solid #2A2A2A', background: '#050505' }}>
+          <div style={{ flex: '1', minHeight: '0', borderRadius: '16px', overflow: 'hidden', border: '1px solid #2A2A2A', background: '#050505', position: 'relative' }}>
+            {shot === 'live' ? (
+              <div ref={player.ref} role="img" aria-label={current[2]} className="nx-frame">
+                <NexusLive player={player} />
+                <PauseButton player={player} label="Nexus" dark />
+              </div>
+            ) : (
             <picture style={{ display: 'block', height: '100%' }}>
               <source srcSet={`/img/nexus-v3-${shot}.webp`} type="image/webp" />
               <img src={`/img/nexus-v3-${shot}.png`} alt={current[2]} width="540" height="1154" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'top center', display: 'block' }} />
             </picture>
+            )}
           </div>
         </div>
       </li>
