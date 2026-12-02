@@ -50,7 +50,7 @@ redesign-river/
   index.html              fonts + meta (GTM and OG go here, see phases 3 and 5)
   package.json            react, react-dom, vite, @vitejs/plugin-react
   vite.config.js
-  public/img/             screenshots + claude-code.png (bench character)
+  public/img/             screenshots + claude-code.png (reference for the bench character, now drawn in BenchScene.jsx)
   src/
     main.jsx, App.jsx     App = Intro + River
     stops.js              STOPS order: home, work, nandini, nexus, team, experience, skills, about, contact

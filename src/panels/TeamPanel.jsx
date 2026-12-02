@@ -4,8 +4,9 @@ import { trackEvent } from '../utils/analytics.js';
 // Team tools: the Apps Script work. Two tabs: the dispatch center and the morning follow-ups. All names and data are samples.
 
 const C = {
-  ground: '#F4F3EF', card: '#FFFFFF', sand: '#E4E2DB', ink: '#111111', body: '#33322F', muted: '#5C5B57',
-  line: '#CFCDC6', accent: '#B4430F', river: '#0E5A5E', riverSoft: '#B9D3D1', night: '#0A0A0A',
+  // Theme tokens from styles.css, so the page follows light and dark mode.
+  ground: 'var(--ground)', card: 'var(--card)', sand: 'var(--sand)', ink: 'var(--ink)', body: 'var(--body)', muted: 'var(--muted)',
+  line: 'var(--line)', accent: 'var(--accent)', river: 'var(--river)', riverFill: 'var(--river-fill)', riverSoft: '#B9D3D1', night: '#0A0A0A',
 };
 const F = {
   display: "'Bricolage Grotesque', sans-serif",
@@ -59,7 +60,7 @@ function SheetTable({ title, tint, rows }) {
               <td key={k} style={cell}>{v}</td>
             ))}
             <td style={cell}>
-              <span aria-label={i === 0 ? 'Done' : 'Not done'} style={{ display: 'inline-block', width: 13, height: 13, borderRadius: 2, border: `1.5px solid ${i === 0 ? C.river : '#8C8A84'}`, background: i === 0 ? C.river : 'transparent', verticalAlign: 'middle' }} />
+              <span aria-label={i === 0 ? 'Done' : 'Not done'} style={{ display: 'inline-block', width: 13, height: 13, borderRadius: 2, border: `1.5px solid ${i === 0 ? C.river : '#8C8A84'}`, background: i === 0 ? C.riverFill : 'transparent', verticalAlign: 'middle' }} />
             </td>
           </tr>
         ))}
@@ -70,7 +71,8 @@ function SheetTable({ title, tint, rows }) {
 
 function AfterView() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    // A picture of a Google Sheet: it stays light in dark mode, like a screenshot would.
+    <div className="light-island" style={{ display: 'flex', flexDirection: 'column', height: '100%', color: C.ink }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#F8F9FA', borderBottom: `1px solid ${C.line}`, fontFamily: F.sheet, fontSize: 12, color: C.muted }}>
         <span style={{ width: 18, height: 18, borderRadius: 3, background: '#1E8E3E', display: 'inline-block' }} aria-hidden="true" />
         <span style={{ color: C.ink, fontWeight: 600 }}>Team follow-ups</span>
@@ -182,7 +184,7 @@ function FollowupsCase() {
           </div>
           <span style={{ fontFamily: F.mono, fontSize: 11, color: C.muted }}>ILLUSTRATION · SAMPLE DATA</span>
         </div>
-        <figure style={{ flex: 1, minHeight: 0, margin: 0, background: C.river, borderRadius: 28, padding: '24px 24px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <figure style={{ flex: 1, minHeight: 0, margin: 0, background: C.riverFill, borderRadius: 28, padding: '24px 24px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <figcaption style={{ display: 'flex', justifyContent: 'space-between', color: C.ground, fontSize: 15 }}>
             <span style={{ fontWeight: 600 }}>{view === 'after' ? 'What a lead opens at 9 AM' : 'What a lead used to do at 9 AM'}</span>
             <span style={{ color: C.riverSoft }}>{view === 'after' ? 'Green: today. Red: missed.' : 'Six steps, every single day'}</span>
@@ -367,7 +369,7 @@ function DispatchCase() {
           <span style={{ fontSize: 15, fontWeight: 600 }}>Try it: pick a task type, then a suggestion.</span>
           <span style={{ fontFamily: F.mono, fontSize: 11, color: C.muted }}>ILLUSTRATION · SAMPLE AGENTS</span>
         </div>
-        <figure style={{ flex: 1, minHeight: 0, margin: 0, background: C.river, borderRadius: 28, padding: '24px 24px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
+        <figure style={{ flex: 1, minHeight: 0, margin: 0, background: C.riverFill, borderRadius: 28, padding: '24px 24px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
           <div style={{ flex: 1, minHeight: 0, borderRadius: '14px 14px 0 0', overflow: 'hidden' }}>
             <DispatchConsole />
           </div>
